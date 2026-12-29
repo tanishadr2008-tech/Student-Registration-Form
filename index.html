@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Student Registration Form</h1>
+        <p class="subtitle">Register your details and create your digital student ID.</p>
+
+        <!-- Feature 5: Registration Progress Bar -->
+        <div class="progress-section">
+            <p>Registration Progress: <span id="progressText">0%</span></p>
+            <div class="progress-bar">
+                <div id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <form id="registrationForm">
+
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="Enter your full name" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <div class="password-row">
+                <input type="password" id="password" placeholder="Create a password" required>
+                <button type="button" id="togglePassword" class="small-button">Show</button>
+            </div>
+
+            <!-- Feature 3: Password Strength Checker -->
+            <p id="passwordStrength">Password strength will appear here.</p>
+
+            <label>Gender</label>
+            <div class="gender-options">
+                <label><input type="radio" name="gender" value="Male" required> Male</label>
+                <label><input type="radio" name="gender" value="Female"> Female</label>
+                <label><input type="radio" name="gender" value="Other"> Other</label>
+            </div>
+
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" required>
+
+            <label for="course">Select Course</label>
+            <select id="course" required>
+                <option value="">-- Select Course --</option>
+                <option value="IT">Information Technology</option>
+                <option value="CSE">Computer Science Engineering</option>
+                <option value="ECE">Electronics and Communication</option>
+                <option value="EEE">Electrical and Electronics</option>
+            </select>
+
+            <label for="address">Address</label>
+            <textarea id="address" placeholder="Enter your address" rows="4" required></textarea>
+
+            <div class="form-buttons">
+                <button type="submit">Register</button>
+                <button type="reset" class="clear-button">Clear</button>
+            </div>
+        </form>
+
+        <!-- Feature 6: Registration Success Popup -->
+        <div id="successPopup" class="popup">
+            <div class="popup-content">
+                <h2>Registration Successful!</h2>
+                <p id="welcomeMessage"></p>
+                <button type="button" id="closePopup">OK</button>
+            </div>
+        </div>
+
+        <!-- Feature 7: Live Student Profile Preview -->
+        <section class="preview-section">
+            <h2>Live Student Profile Preview</h2>
+            <p><strong>Name:</strong> <span id="previewName">Not entered</span></p>
+            <p><strong>Email:</strong> <span id="previewEmail">Not entered</span></p>
+            <p><strong>Gender:</strong> <span id="previewGender">Not selected</span></p>
+            <p><strong>Course:</strong> <span id="previewCourse">Not selected</span></p>
+        </section>
+
+        <!-- Feature 8: Random Student ID Generator -->
+        <section class="student-id-section">
+            <h2>Student ID Generator</h2>
+            <p>Your Student ID:</p>
+            <h3 id="studentID">STU2026-XXXXX</h3>
+            <button type="button" id="generateID">Generate Student ID</button>
+        </section>
+
+        <!-- Feature 9: Digital Student ID Card -->
+        <section class="real-id-card" id="realIDCard">
+            <h2>STUDENT ID CARD</h2>
+            <p class="college-name">STUDENT REGISTRATION PORTAL</p>
+
+            <img id="studentPhoto" alt="Student Photo">
+
+            <label for="photoUpload">Upload Student Photo</label>
+            <input type="file" id="photoUpload" accept="image/*">
+
+            <hr>
+
+            <h3 id="cardName">Student Name</h3>
+            <p><strong>Student ID:</strong> <span id="cardID">STU2026-XXXXX</span></p>
+            <p><strong>Email:</strong> <span id="cardEmail">Not entered</span></p>
+            <p><strong>Course:</strong> <span id="cardCourse">Not selected</span></p>
+        </section>
+
+        <!-- Feature 10: Download Student ID Card -->
+        <div class="download-section">
+            <button type="button" id="downloadButton">Download ID Card as PNG</button>
+        </div>
+
+        <!-- Feature 9: QR Code Generator -->
+        <section class="qr-section">
+            <h2>Student QR Code Generator</h2>
+            <p>Generate a QR code using your student details.</p>
+            <button type="button" id="generateQR">Generate QR Code</button>
+            <div id="qrcode"></div>
+            <p id="qrMessage">Your QR code will appear here.</p>
+        </section>
+
+    </div>
+
+    <!-- External libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        // Get form elements
+        const form = document.getElementById("registrationForm");
+        const nameInput = document.getElementById("name");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const courseInput = document.getElementById("course");
+
+        // Feature 2: Show / Hide Password
+        document.getElementById("togglePassword").addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                this.textContent = "Hide";
+            } else {
+                passwordInput.type = "password";
+                this.textContent = "Show";
+            }
+        });
+
+        // Feature 3: Password Strength Checker
+        passwordInput.addEventListener("input", function () {
+            const password = this.value;
+            const strength = document.getElementById("passwordStrength");
+
+            if (password.length === 0) {
+                strength.textContent = "Password strength will appear here.";
+                strength.className = "";
+            } else if (password.length < 6) {
+                strength.textContent = "Weak Password";
+                strength.className = "weak";
+            } else if (password.length < 10) {
+                strength.textContent = "Medium Password";
+                strength.className = "medium";
+            } else {
+                strength.textContent = "Strong Password";
+                strength.className = "strong";
+            }
+        });
+
+        // Feature 4: Registration Progress Bar
+        function updateProgress() {
+            const genderSelected = document.querySelector('input[name="gender"]:checked');
+
+            const fields = [
+                nameInput.value.trim(),
+                emailInput.value.trim(),
+                passwordInput.value,
+                genderSelected ? genderSelected.value : "",
+                document.getElementById("dob").value,
+                courseInput.value,
+                document.getElementById("address").value.trim()
+            ];
+
+            const completed = fields.filter(value => value !== "").length;
+            const percentage = Math.round((completed / fields.length) * 100);
+
+            document.getElementById("progressFill").style.width = percentage + "%";
+            document.getElementById("progressText").textContent = percentage + "%";
+        }
+
+        form.addEventListener("input", updateProgress);
+        form.addEventListener("change", updateProgress);
+
+        // Feature 7: Live Student Profile Preview
+        function updatePreview() {
+            document.getElementById("previewName").textContent =
+                nameInput.value || "Not entered";
+
+            document.getElementById("previewEmail").textContent =
+                emailInput.value || "Not entered";
+
+            const gender = document.querySelector('input[name="gender"]:checked');
+
+            document.getElementById("previewGender").textContent =
+                gender ? gender.value : "Not selected";
+
+            document.getElementById("previewCourse").textContent =
+                courseInput.options[courseInput.selectedIndex].text;
+        }
+
+        form.addEventListener("input", updatePreview);
+        form.addEventListener("change", updatePreview);
+
+        // Feature 8: Random Student ID Generator
+        let currentStudentID = "STU2026-XXXXX";
+
+        document.getElementById("generateID").addEventListener("click", function () {
+            const randomNumber = Math.floor(10000 + Math.random() * 90000);
+
+            currentStudentID = "STU2026-" + randomNumber;
+
+            document.getElementById("studentID").textContent = currentStudentID;
+            document.getElementById("cardID").textContent = currentStudentID;
+        });
+
+        // Feature 9: Digital Student ID Card - Live Details
+        function updateIDCard() {
+            document.getElementById("cardName").textContent =
+                nameInput.value || "Student Name";
+
+            document.getElementById("cardEmail").textContent =
+                emailInput.value || "Not entered";
+
+            document.getElementById("cardCourse").textContent =
+                courseInput.value || "Not selected";
+        }
+
+        form.addEventListener("input", updateIDCard);
+        form.addEventListener("change", updateIDCard);
+
+        // Feature 9: Upload Student Photo
+        document.getElementById("photoUpload").addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (file) {
+                if (!file.type.startsWith("image/")) {
+                    alert("Please select an image file.");
+                    this.value = "";
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = function (event) {
+                    document.getElementById("studentPhoto").src = event.target.result;
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Feature 9: Generate QR Code
+        document.getElementById("generateQR").addEventListener("click", function () {
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const course = courseInput.value;
+
+            if (!name || !email || !course || currentStudentID === "STU2026-XXXXX") {
+                alert("Please enter your name, email, select a course and generate your Student ID first!");
+                return;
+            }
+
+            if (typeof QRCode === "undefined") {
+                alert("QR Code library not loaded. Check your internet connection and refresh.");
+                return;
+            }
+
+            const studentDetails =
+                "Student Name: " + name +
+                "\nEmail: " + email +
+                "\nCourse: " + course +
+                "\nStudent ID: " + currentStudentID;
+
+            const qrContainer = document.getElementById("qrcode");
+            qrContainer.innerHTML = "";
+
+            new QRCode(qrContainer, {
+                text: studentDetails,
+                width: 180,
+                height: 180
+            });
+
+            document.getElementById("qrMessage").textContent =
+                "QR Code Generated Successfully!";
+        });
+
+        // Feature 10: Download ID Card as PNG
+        document.getElementById("downloadButton").addEventListener("click", function () {
+            const card = document.getElementById("realIDCard");
+
+            if (typeof html2canvas === "undefined") {
+                alert("Download library not loaded. Check your internet connection and refresh.");
+                return;
+            }
+
+            html2canvas(card, {
+                backgroundColor: null,
+                scale: 2
+            }).then(function (canvas) {
+                const link = document.createElement("a");
+                link.download = "Student-ID-Card.png";
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            }).catch(function () {
+                alert("Unable to download the ID card. Please try again.");
+            });
+        });
+
+        // Feature 6: Registration Success Popup
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            document.getElementById("welcomeMessage").textContent =
+                "Welcome, " + nameInput.value + "! Your registration was successful.";
+
+            document.getElementById("successPopup").style.display = "flex";
+        });
+
+        document.getElementById("closePopup").addEventListener("click", function () {
+            document.getElementById("successPopup").style.display = "none";
+        });
+
+        // Clear Form and Reset Project Features
+        form.addEventListener("reset", function () {
+            setTimeout(function () {
+                document.getElementById("passwordStrength").textContent =
+                    "Password strength will appear here.";
+                document.getElementById("passwordStrength").className = "";
+
+                passwordInput.type = "password";
+                document.getElementById("togglePassword").textContent = "Show";
+
+                document.getElementById("progressFill").style.width = "0%";
+                document.getElementById("progressText").textContent = "0%";
+
+                document.getElementById("previewName").textContent = "Not entered";
+                document.getElementById("previewEmail").textContent = "Not entered";
+                document.getElementById("previewGender").textContent = "Not selected";
+                document.getElementById("previewCourse").textContent = "Not selected";
+
+                currentStudentID = "STU2026-XXXXX";
+                document.getElementById("studentID").textContent = currentStudentID;
+                document.getElementById("cardID").textContent = currentStudentID;
+
+                document.getElementById("cardName").textContent = "Student Name";
+                document.getElementById("cardEmail").textContent = "Not entered";
+                document.getElementById("cardCourse").textContent = "Not selected";
+
+                document.getElementById("studentPhoto").removeAttribute("src");
+                document.getElementById("photoUpload").value = "";
+
+                document.getElementById("qrcode").innerHTML = "";
+                document.getElementById("qrMessage").textContent =
+                    "Your QR code will appear here.";
+
+                document.getElementById("successPopup").style.display = "none";
+            }, 0);
+        });
+    </script>
+
+</body>
+</html>
